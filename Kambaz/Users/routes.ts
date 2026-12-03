@@ -41,8 +41,10 @@ export default function UserRoutes(app) {
     if (currentUser && currentUser._id === userId) {
       req.session["currentUser"] = {
         ...currentUser, ...userUpdates };
+      res.json(req.session["currentUser"]);
+      return;
     }
-    res.json(req.session["currentUser"]);
+    res.json(await dao.findUserById(userId));
   };
   const findAllUsers = async (req, res) => {
     const { role, name } = req.query;
