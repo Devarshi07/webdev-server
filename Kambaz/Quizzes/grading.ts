@@ -30,6 +30,23 @@ export const forStudent = (quiz) => {
 export const maxAttempts = (quiz) =>
   quiz.multipleAttempts ? Math.max(1, Number(quiz.howManyAttempts) || 1) : 1;
 
+// Returns what is wrong with the order of the quiz dates, or "" if nothing.
+export const dateProblem = (quiz) => {
+  const due = quiz.dueDate ? new Date(quiz.dueDate) : null;
+  const from = quiz.availableDate ? new Date(quiz.availableDate) : null;
+  const until = quiz.untilDate ? new Date(quiz.untilDate) : null;
+  if (from && until && from >= until) {
+    return "Available from must be before Until.";
+  }
+  if (due && from && due < from) {
+    return "The Due date can't be before Available from.";
+  }
+  if (due && until && due > until) {
+    return "The Due date can't be after Until.";
+  }
+  return "";
+};
+
 export const availability = (quiz, now = new Date()) => {
   if (quiz.availableDate && now < new Date(quiz.availableDate)) {
     return "NOT_AVAILABLE_YET";

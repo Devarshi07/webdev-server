@@ -1,6 +1,6 @@
 import QuizzesDao from "./dao";
 import QuizAttemptsDao from "../QuizAttempts/dao";
-import { forStudent, isFaculty, withSummary } from "./grading";
+import { dateProblem, forStudent, isFaculty, withSummary } from "./grading";
 export default function QuizRoutes(app) {
   const dao = QuizzesDao();
   const attemptsDao = QuizAttemptsDao();
@@ -50,6 +50,16 @@ export default function QuizRoutes(app) {
     if (!requireFaculty(req, res)) return;
     const { _id, __v, course, points, questionCount, ...quizUpdates } =
       req.body;
+    const existing = await dao.findQuizById(req.params.qid);
+    if (!existing) {
+      res.sendStatus(404);
+      return;
+    }
+    const problem = dateProblem({ ...existing, ...quizUpdates });
+    if (problem) {
+      res.status(400).json({ message: problem });
+      return;
+    }
     await dao.updateQuiz(req.params.qid, quizUpdates);
     const quiz = await dao.findQuizById(req.params.qid);
     res.json(withSummary(quiz));
